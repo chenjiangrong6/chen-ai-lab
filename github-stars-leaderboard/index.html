@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub 星数排行榜</title>
+<meta name="description" content="GitHub 开源项目星数排行榜：总榜前 50 与七个板块各前 30，附中文说明书标注与快捷下载。">
+<style>
+  :root{
+    --bg:#0a0e17; --panel:#111827; --panel2:#151f33; --line:#24314d;
+    --text:#e8eefc; --muted:#93a4c4; --accent:#f5c542; --green:#3fb950;
+    --gold:#f5c542; --silver:#c9d4e8; --bronze:#e09a5f; --warm:#2a2113;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;line-height:1.6}
+  a{color:#7db4ff;text-decoration:none} a:hover{text-decoration:underline}
+  header{position:relative;overflow:hidden;padding:44px 20px 30px;text-align:center;
+    background:radial-gradient(900px 340px at 50% -80px,#27355e 0%,#101a30 55%,var(--bg) 100%)}
+  header .stars{position:absolute;inset:0;opacity:.55;pointer-events:none;
+    background-image:radial-gradient(1px 1px at 12% 30%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 28% 65%,#fff 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 45% 20%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 63% 55%,#fff 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 78% 28%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 90% 70%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 6% 80%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 55% 85%,#fff 50%,transparent 51%)}
+  header h1{margin:0 0 8px;font-size:32px;position:relative}
+  header p{margin:0;color:var(--muted);position:relative}
+  .stats{position:relative;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .stat{background:rgba(17,24,39,.75);border:1px solid var(--line);border-radius:12px;padding:10px 18px;min-width:120px}
+  .stat b{display:block;font-size:20px;color:var(--accent)}
+  .stat span{font-size:12px;color:var(--muted)}
+  main{max-width:920px;margin:0 auto;padding:20px 16px 64px}
+  nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+  nav.tabs button{background:var(--panel);color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer}
+  nav.tabs button.active{background:var(--accent);color:#1a1405;border-color:var(--accent);font-weight:600}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .toolbar input{flex:1;min-width:200px;background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;color:var(--text);padding:10px 14px;font-size:15px}
+  .toolbar button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:10px;padding:10px 16px;cursor:pointer;font-size:14px}
+  .notice{background:var(--warm);border:1px solid #57451d;border-radius:12px;padding:14px 18px;margin-bottom:16px}
+  .podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:18px}
+  .medal{border-radius:16px;padding:20px;background:linear-gradient(160deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);position:relative}
+  .medal .rank{font-size:26px;font-weight:800}
+  .medal.gold{border-color:var(--gold)} .medal.gold .rank{color:var(--gold)}
+  .medal.silver{border-color:var(--silver)} .medal.silver .rank{color:var(--silver)}
+  .medal.bronze{border-color:var(--bronze)} .medal.bronze .rank{color:var(--bronze)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+  .row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .row .no{color:var(--muted);font-weight:700;min-width:34px}
+  .row .name{font-size:17px;font-weight:700}
+  .meta{color:var(--muted);font-size:13px}
+  .desc{margin:6px 0;color:#c7d2ea}
+  .bar{height:6px;background:#1c2740;border-radius:99px;margin:10px 0 4px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,var(--accent));border-radius:99px}
+  .guide{background:var(--warm);border:1px solid #57451d;border-radius:10px;padding:10px 14px;margin-top:10px;font-size:14px}
+  .guide b{color:var(--accent)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn{display:inline-block;border-radius:9px;padding:8px 14px;font-size:14px;cursor:pointer;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text)}
+  .btn.dl{background:var(--green);border-color:var(--green);color:#06230d;font-weight:700}
+  .btn:hover{text-decoration:none;filter:brightness(1.12)}
+  .empty,.loading{color:var(--muted);text-align:center;padding:40px 0}
+  section.records{margin-top:34px}
+  section.records h2{font-size:19px}
+  .rec{display:flex;justify-content:space-between;gap:10px;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:14px}
+  .rec button{background:none;border:none;color:var(--muted);cursor:pointer}
+  footer{color:var(--muted);text-align:center;font-size:13px;padding:0 16px 40px}
+  code{background:#1c2740;padding:2px 7px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="stars"></div>
+  <h1>⭐ GitHub 星数排行榜</h1>
+  <p>总榜前 50 · 七个板块各前 30 · 数据来自 GitHub 公开 API，打开即更新</p>
+  <div class="stats">
+    <div class="stat"><b id="stat-count">–</b><span>本榜仓库数</span></div>
+    <div class="stat"><b id="stat-top">–</b><span>榜首星数</span></div>
+    <div class="stat"><b id="stat-total">–</b><span>本榜总星数</span></div>
+  </div>
+</header>
+
+<main>
+  <details class="card" style="margin-bottom:16px">
+    <summary style="cursor:pointer;font-size:17px;font-weight:700">📖 使用说明书</summary>
+    <div style="margin-top:10px">
+      <p><b>这是什么：</b>GitHub 开源项目星数排行榜。总榜前 50，另有开发工具、AI 项目、学习资源、
+      实用工具、系统与基础设施、游戏与娱乐、个人主页与模板七个板块各前 30。数据在打开页面时
+      直接向 GitHub 公开 API 拉取，所以每次打开都是最新星数。</p>
+      <p><b>板块怎么看：</b>点上方标签切换板块；前三名是金银铜卡片，每条下面的星数条表示它和榜首的差距；
+      列表先显示前 15 名，点「展开更多仓库」继续看；搜索框在本榜内按仓库名、描述、语言过滤。</p>
+      <p><b>说明书标注：</b>每个项目下面暖色小卡写了「怎么用」（第一步怎么上手）和
+      「可以用在什么地方」（适合谁、什么场景），按项目类型区分：库引入项目、工具安装使用、
+      学习资源直接查阅、模板改成自己的、服务部署运行。具体安装命令以仓库 README 为准。</p>
+      <p><b>快捷下载：</b>绿色「快捷下载 ZIP」把项目源码打包下载到你当前设备，解压即可看代码。</p>
+      <p><b>克隆命令：</b>点「复制克隆命令」得到 <code>git clone …</code>，在装有 Git 的电脑终端里粘贴运行，
+      就能把仓库完整下载并保留版本历史，之后可用 <code>git pull</code> 更新。</p>
+      <p><b>下载记录：</b>页面底部，按时间倒序记录你下载或复制过的仓库。记录只存在你浏览器的
+      localStorage 里，不上传任何服务器；可删单条或清空。</p>
+      <p><b>API 限流：</b>未登录调用 GitHub 公开 API 每小时约 60 次、搜索约每分钟 10 次。
+      被限流时页面会提示恢复时间，等一会儿再点「重新拉取」；已拉到的板块切换查看不重复请求。</p>
+    </div>
+  </details>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="在本榜内搜索仓库名、描述、语言…">
+    <button id="refresh" type="button">↻ 重新拉取</button>
+  </div>
+  <div id="notice"></div>
+  <div id="content"><div class="loading">正在向 GitHub 拉取排行榜…</div></div>
+
+  <section class="records">
+    <h2>下载记录</h2>
+    <div id="records"></div>
+  </section>
+</main>
+
+<footer>
+  数据来源：GitHub Search API（公开接口，无需登录）。说明书标注为按项目类型生成的通用说明，
+  具体安装与使用以各仓库 README 为准。MIT 许可证开源。
+</footer>
+
+<script>
+"use strict";
+/* 板块口径：用 GitHub Search 的 topic / 关键词近似划分板块，按星数降序。 */
+const BOARDS = [
+  { id:"all",     label:"总榜",           size:50, query:"stars:>10000" },
+  { id:"dev",     label:"开发工具",       size:30, query:"topic:developer-tools stars:>1000" },
+  { id:"ai",      label:"AI 项目",        size:30, query:"topic:machine-learning stars:>1000" },
+  { id:"learn",   label:"学习资源",       size:30, query:"topic:awesome-list stars:>1000" },
+  { id:"tools",   label:"实用工具",       size:30, query:"topic:cli stars:>1000" },
+  { id:"infra",   label:"系统与基础设施", size:30, query:"topic:infrastructure stars:>1000" },
+  { id:"game",    label:"游戏与娱乐",     size:30, query:"topic:game stars:>1000" },
+  { id:"profile", label:"个人主页与模板", size:30, query:"topic:portfolio stars:>500" }
+];
+const cache = {};           // boardId -> repos[]，本次打开内缓存，切板块不重复请求
+let current = BOARDS[0];
+let shown = 15;             // 列表先显示前 15 名，再分段展开
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("zh-CN");
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* 说明书标注：只按仓库描述、语言、标签推断类型，生成通用模板，不编造项目事实。 */
+function guide(repo, boardId){
+  const topics = (repo.topics || []).join(" ");
+  const text = ((repo.description || "") + " " + topics).toLowerCase();
+  const lang = repo.language || "对应语言";
+  if (boardId === "learn" || /awesome|list|tutorial|guide|book|course|学习|教程/.test(text))
+    return { how:"直接打开仓库 README 查阅目录，按主题点进链接逐项学习，不需要安装。",
+             where:"适合自学、查资料、给学习路线找参考的人。" };
+  if (boardId === "profile" || /template|portfolio|theme|starter|boilerplate|模板/.test(text))
+    return { how:"Fork 或下载后把文字、图片换成自己的，再部署到 GitHub Pages 等静态托管。",
+             where:"适合做个人主页、作品集或新项目起步脚手架。" };
+  if (boardId === "game" || /game|engine|游戏/.test(text))
+    return { how:"先看 README 的运行方式；多为下载发布版直接玩，或用 " + lang + " 工具链本地编译运行。",
+             where:"适合娱乐、学游戏开发，或研究引擎与玩法实现。" };
+  if (/framework|library|sdk|api/.test(text))
+    return { how:"按 README 把它作为依赖引入你的 " + lang + " 项目，先跑通官方最小示例再逐步接入。",
+             where:"适合正在开发同类应用、想复用成熟能力的开发者。" };
+  if (/cli|tool|工具/.test(text) || boardId === "tools" || boardId === "dev")
+    return { how:"按 README 的安装说明装好（常见为包管理器或下载发布版），在终端里运行它的命令。",
+             where:"适合想提升日常开发或电脑使用效率的人。" };
+  if (boardId === "infra" || /server|database|docker|kubernetes|deploy/.test(text))
+    return { how:"按 README 在自己的服务器或本地用容器部署，先在测试环境验证再上正式环境。",
+             where:"适合搭服务、学运维与系统架构的人。" };
+  if (boardId === "ai" || /model|ai|ml|llm|人工智能/.test(text))
+    return { how:"先看 README 的模型与环境要求，装好 " + lang + " 依赖后运行官方示例，注意显卡与显存需求。",
+             where:"适合学 AI、做智能应用或研究模型效果的人。" };
+  return { how:"先读 README 的安装与快速开始章节，照着示例在本地跑通一次。",
+           where:"适合对这个方向感兴趣、想动手试试的人。" };
+}
+
+function actionsHtml(repo){
+  const zip = "https://github.com/" + repo.full_name + "/archive/refs/heads/" +
+              (repo.default_branch || "main") + ".zip";
+  return '<div class="actions">' +
+    '<a class="btn dl" href="' + esc(zip) + '" data-act="下载 ZIP" data-repo="' + esc(repo.full_name) + '">⬇ 快捷下载 ZIP</a>' +
+    '<button class="btn" type="button" data-clone="' + esc(repo.clone_url) + '" data-repo="' + esc(repo.full_name) + '">复制克隆命令</button>' +
+    '<a class="btn" href="' + esc(repo.html_url) + '" target="_blank" rel="noopener">打开仓库</a></div>';
+}
+
+function cardHtml(repo, rank, topStars, medalClass){
+  const g = guide(repo, current.id);
+  const pct = topStars ? Math.max(2, Math.round(repo.stargazers_count / topStars * 100)) : 0;
+  const head = medalClass
+    ? '<div class="rank">' + ["🥇","🥈","🥉"][rank - 1] + " 第 " + rank + " 名</div>"
+    : '<span class="no">#' + rank + "</span>";
+  return '<article class="' + (medalClass ? "medal " + medalClass : "card") + '">' +
+    '<div class="row">' + head +
+    '<a class="name" href="' + esc(repo.html_url) + '" target="_blank" rel="noopener">' + esc(repo.full_name) + "</a>" +
+    '<span class="meta">⭐ ' + fmt(repo.stargazers_count) +
+    (repo.language ? " · " + esc(repo.language) : "") +
+    (repo.license && repo.license.spdx_id ? " · " + esc(repo.license.spdx_id) : "") + "</span></div>" +
+    (repo.description ? '<p class="desc">' + esc(repo.description) + "</p>" : "") +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="meta">星数为榜首的 ' + pct + "%</div>" +
+    '<div class="guide"><b>怎么用：</b>' + esc(g.how) + "<br><b>可以用在什么地方：</b>" + esc(g.where) + "</div>" +
+    actionsHtml(repo) + "</article>";
+}
+
+function render(repos){
+  const q = $("search").value.trim().toLowerCase();
+  const list = q ? repos.filter(r =>
+    (r.full_name + " " + (r.description || "") + " " + (r.language || "")).toLowerCase().includes(q)) : repos;
+  $("stat-count").textContent = repos.length;
+  $("stat-top").textContent = repos.length ? fmt(repos[0].stargazers_count) : "–";
+  $("stat-total").textContent = fmt(repos.reduce((s, r) => s + r.stargazers_count, 0));
+  if (!list.length){ $("content").innerHTML = '<div class="empty">没有符合搜索的仓库。</div>'; return; }
+  const top = repos[0].stargazers_count;
+  const visible = q ? list : list.slice(0, Math.max(shown, 3));
+  let html = "";
+  if (!q && visible.length >= 3){
+    html += '<div class="podium">' +
+      cardHtml(visible[0], 1, top, "gold") + cardHtml(visible[1], 2, top, "silver") +
+      cardHtml(visible[2], 3, top, "bronze") + "</div>";
+    html += visible.slice(3).map((r, i) => cardHtml(r, i + 4, top, "")).join("");
+  } else {
+    html += visible.map(r => cardHtml(r, repos.indexOf(r) + 1, top, "")).join("");
+  }
+  if (!q && list.length > visible.length)
+    html += '<div style="text-align:center"><button class="btn" id="more" type="button">展开更多仓库（还剩 ' +
+            (list.length - visible.length) + " 个）</button></div>";
+  $("content").innerHTML = html;
+  const more = $("more");
+  if (more) more.onclick = () => { shown += 15; render(repos); };
+}
+
+async function load(board, force){
+  current = board; shown = 15;
+  document.querySelectorAll("#tabs button").forEach(b =>
+    b.classList.toggle("active", b.dataset.id === board.id));
+  if (cache[board.id] && !force){ render(cache[board.id]); return; }
+  $("content").innerHTML = '<div class="loading">正在拉取「' + esc(board.label) + "」…</div>";
+  const url = "https://api.github.com/search/repositories?q=" +
+    encodeURIComponent(board.query) + "&sort=stars&order=desc&per_page=" + board.size;
+  try {
+    const res = await fetch(url, { headers: { "Accept": "application/vnd.github+json" } });
+    if (res.status === 403 || res.status === 429){
+      const reset = res.headers.get("x-ratelimit-reset");
+      const when = reset ? new Date(Number(reset) * 1000).toLocaleTimeString("zh-CN") : "稍后";
+      $("notice").innerHTML = '<div class="notice">GitHub 公开 API 限流了（未登录每小时约 60 次请求、搜索约每分钟 10 次）。' +
+        "请在 " + esc(when) + " 之后再刷新；已拉到的板块仍可切换查看。</div>";
+      if (cache[board.id]) render(cache[board.id]);
+      else $("content").innerHTML = '<div class="empty">暂时拉不到数据，请稍后再试。</div>';
+      return;
+    }
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    cache[board.id] = data.items || [];
+    $("notice").innerHTML = "";
+    render(cache[board.id]);
+  } catch (e) {
+    $("notice").innerHTML = '<div class="notice">拉取失败（' + esc(e.message) +
+      "）。请检查网络后点「重新拉取」。</div>";
+    $("content").innerHTML = '<div class="empty">暂时拉不到数据。</div>';
+  }
+}
+
+/* 下载记录：只存在浏览器 localStorage，不上传任何地方。 */
+const REC_KEY = "github-stars-download-records";
+const getRecords = () => { try { return JSON.parse(localStorage.getItem(REC_KEY)) || []; } catch { return []; } };
+function addRecord(repo, act){
+  const recs = getRecords();
+  recs.unshift({ repo, act, time: new Date().toISOString() });
+  localStorage.setItem(REC_KEY, JSON.stringify(recs.slice(0, 200)));
+  renderRecords();
+}
+function renderRecords(){
+  const recs = getRecords();
+  $("records").innerHTML = recs.length
+    ? recs.map((r, i) => '<div class="rec"><span>' + esc(r.repo) + " · " + esc(r.act) +
+        '</span><span class="meta">' + new Date(r.time).toLocaleString("zh-CN") +
+        ' <button type="button" data-del="' + i + '">删除</button></span></div>').join("") +
+      '<button class="btn" id="clear-rec" type="button">清空记录</button>'
+    : '<div class="empty">还没有下载记录。点任意项目的「快捷下载 ZIP」或「复制克隆命令」后会出现在这里。</div>';
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const r = getRecords(); r.splice(Number(b.dataset.del), 1);
+    localStorage.setItem(REC_KEY, JSON.stringify(r)); renderRecords();
+  });
+  const clear = $("clear-rec");
+  if (clear) clear.onclick = () => { localStorage.removeItem(REC_KEY); renderRecords(); };
+}
+
+document.addEventListener("click", async e => {
+  const dl = e.target.closest("[data-act]");
+  if (dl) addRecord(dl.dataset.repo, dl.dataset.act);
+  const cp = e.target.closest("[data-clone]");
+  if (cp){
+    const cmd = "git clone " + cp.dataset.clone;
+    try { await navigator.clipboard.writeText(cmd); cp.textContent = "已复制 ✓"; }
+    catch { prompt("复制这条克隆命令：", cmd); }
+    addRecord(cp.dataset.repo, "复制克隆命令");
+    setTimeout(() => { cp.textContent = "复制克隆命令"; }, 2000);
+  }
+});
+
+$("tabs").innerHTML = BOARDS.map(b =>
+  '<button type="button" data-id="' + b.id + '">' + b.label + "</button>").join("");
+document.querySelectorAll("#tabs button").forEach(b =>
+  b.onclick = () => load(BOARDS.find(x => x.id === b.dataset.id), false));
+$("search").addEventListener("input", () => { if (cache[current.id]) render(cache[current.id]); });
+$("refresh").onclick = () => load(current, true);
+
+renderRecords();
+load(BOARDS[0], false);
+</script>
+</body>
+</html>
